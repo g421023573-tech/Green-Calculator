@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آلة حاسبة تفاعلية</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #10271e;
+      color: #e5f5e9;
+    }
+    header {
+      background: #193d2d;
+      padding: 22px;
+      border-bottom: 3px solid #83d9a2;
+    }
+    h1 { margin: 0 0 8px; color: #a8efbc; font-size: 24px; }
+    header p { margin: 0; color: #c1d8c8; }
+    main { max-width: 380px; margin: 40px auto; padding: 12px; }
+    .calculator {
+      background: #24543e;
+      padding: 24px;
+      border-radius: 24px;
+      box-shadow: 0 12px 30px #091c14;
+    }
+    h2 { text-align: center; font-size: 18px; color: #b4f2c6; }
+    #display {
+      direction: ltr;
+      background: #10271e;
+      color: #eaffef;
+      text-align: right;
+      padding: 20px 14px;
+      border-radius: 12px;
+      font-size: 32px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      direction: ltr;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      min-height: 54px;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #d2ebd7;
+      color: #173c29;
+    }
+    button:hover { filter: brightness(1.1); }
+    button:active { transform: scale(0.95); }
+    .op { background: #3a8c60; color: white; }
+    .clear { background: #a6c7ad; color: #173c29; }
+    .zero { grid-column: span 2; }
+    .equal {
+      grid-column: span 4;
+      background: #83e5a5;
+      color: #123c24;
+    }
+    .help {
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid #426a50;
+      border-radius: 12px;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+    .help strong { color: #a8efbc; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>المهمة 01 - آلة حاسبة تفاعلية</h1>
+    <p>الأسبوع 08 — أساسيات JavaScript</p>
+  </header>
+
+  <main>
+    <section class="calculator">
+      <h2>آلة حاسبة بلغة JavaScript</h2>
+      <div id="display" aria-live="polite">0</div>
+      <div class="keys">
+        <button class="clear" data-key="C">C</button>
+        <button class="clear" data-key="back">⌫</button>
+        <button class="op" data-key="%">%</button>
+        <button class="op" data-key="/">÷</button>
+        <button data-key="7">7</button>
+        <button data-key="8">8</button>
+        <button data-key="9">9</button>
+        <button class="op" data-key="*">×</button>
+        <button data-key="4">4</button>
+        <button data-key="5">5</button>
+        <button data-key="6">6</button>
+        <button class="op" data-key="-">−</button>
+        <button data-key="1">1</button>
+        <button data-key="2">2</button>
+        <button data-key="3">3</button>
+        <button class="op" data-key="+">+</button>
+        <button class="zero" data-key="0">0</button>
+        <button data-key=".">.</button>
+        <button class="equal" data-key="=">=</button>
+      </div>
+    </section>
+    <div class="help">
+      <strong>اختصارات لوحة المفاتيح</strong><br>
+      الأرقام 0–9، والعمليات + - * /، والنسبة %.
+      Enter أو = للحساب، وEscape للمسح،
+      وBackspace لحذف آخر رقم.
+    </div>
+  </main>
+
+  <script>
+    const display = document.getElementById("display");
+    let current = "0";
+    let previous = null;
+    let operator = null;
+    let fresh = false;
+
+    function update() {
+      display.textContent = current;
+      display.style.fontSize =
+        current.length > 12 ? "20px" : "32px";
+    }
+
+    function calculate() {
+      if (previous === null || !operator || fresh) return;
+      const a = previous;
+      const b = Number(current);
+      let result;
+      switch (operator) {
+        case "+": result = a + b; break;
+        case "-": result = a - b; break;
+        case "*": result = a * b; break;
+        case "/": result = b === 0 ? NaN : a / b; break;
+      }
+      current = Number.isFinite(result)
+        ? String(Number(result.toPrecision(12))) : "Error";
+      previous = null;
+      operator = null;
+      fresh = true;
+    }
+
+    function handleKey(key) {
+      if (key === "C") {
+        current = "0";
+        previous = null;
+        operator = null;
+        fresh = false;
+      } else if (/^[0-9]$/.test(key)) {
+        current = fresh || current === "0" || current === "Error"
+          ? key : current + key;
+        fresh = false;
+      } else if (key === ".") {
+        if (fresh || current === "Error") current = "0";
+        if (!current.includes(".")) current += ".";
+        fresh = false;
+      } else if (key === "back") {
+        if (!fresh) current = current.slice(0, -1) || "0";
+      } else if (key === "%") {
+        if (current !== "Error") current = String(Number(current) / 100);
+      } else if (key === "=") {
+        calculate();
+      } else if (["+", "-", "*", "/"].includes(key)) {
+        if (current === "Error") return;
+        if (operator && !fresh) calculate();
+        if (current === "Error") {
+          update();
+          return;
+        }
+        previous = Number(current);
+        operator = key;
+        fresh = true;
+      }
+      update();
+    }
+
+    document.querySelectorAll("button[data-key]").forEach(button => {
+      button.addEventListener("click", () => handleKey(button.dataset.key));
+    });
+
+    document.addEventListener("keydown", event => {
+      const shortcuts = {
+        Enter: "=", Escape: "C", Backspace: "back"
+      };
+      const key = shortcuts[event.key] || event.key;
+      if (/^[0-9.+\-*/%=]$/.test(key) || key === "C" || key === "back") {
+        event.preventDefault();
+        handleKey(key);
+      }
+    });
+  </script>
+</body>
+</html>
